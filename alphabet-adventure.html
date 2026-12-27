@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>アルファベットぼうけん</title>
+<meta name="claude:search" content="聞いた文字をタッチする、絵の最初の文字を選ぶ、名前をローマ字で並べるという3つの学習ゲーム。クリアすると花火やくす玉などの画面が出る。">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&display=swap');
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#e4fbe9;--ink:#1d2b55;--card:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#132a2c;--ink:#f1fff4;--card:#24484a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#132a2c;--ink:#f1fff4;--card:#24484a;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(#ffb02e44 18px,transparent 19px) 0 0/110px 110px;color:var(--ink);font-family:"Hiragino Maru Gothic ProN",sans-serif;text-align:center}
+main{max-width:640px;margin:auto;padding:12px}
+h1{font-size:clamp(26px,7vw,44px);color:#e0368c}
+button,input{font:bold 20px "Century Gothic",Futura,"Hiragino Maru Gothic ProN",sans-serif;color:var(--ink);background:var(--card);border:4px solid #2b8a7b;border-radius:22px;padding:14px;margin:6px;touch-action:manipulation}
+button{box-shadow:0 5px 0 #2b8a7b}
+button:active{transform:translateY(4px);box-shadow:none}
+.wide{display:block;width:calc(100% - 12px)}
+.grid{display:flex;flex-wrap:wrap;justify-content:center}
+.grid button{width:calc(33% - 12px);font-size:clamp(34px,11vw,64px)}
+.tiles button{width:58px;padding:8px 0;font-size:28px}
+.big{font-size:96px;margin:4px}
+.say{font-size:22px;min-height:1.5em;font-weight:bold}
+.ng{background:#ff9d92}
+.fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:#14104add;z-index:5;color:#ffe23f}
+.fx.disco{animation:disco 1.5s linear infinite}
+.fx b{position:absolute;top:12%;width:100%;font-size:min(10vw,60px)}
+.fx i{position:absolute;font-style:normal;font-size:min(14vw,80px)}
+.fx .dot{width:10px;height:14px;font-size:0}
+.fx .half{top:22%;width:70px;height:140px;background:#ffc21f}
+@keyframes disco{33%{background:#0b5c78dd}66%{background:#78114fdd}}
+.fx .rays{position:absolute;left:50%;top:45%;width:200vmax;height:200vmax;margin:-100vmax;background:repeating-conic-gradient(#ffe23f55 0 9deg,transparent 9deg 24deg);animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.fx,.fx .rays{animation:none!important}}
+@media(max-width:500px){main{padding:6px}h2{font-size:18px;margin:6px}.wide{padding:10px}.tiles button{width:calc(14.2% - 6px);margin:3px;font-size:22px;border-width:3px;border-radius:14px}.big{font-size:72px}}
+h1,h2,.wide{font-family:'Mochiy Pop One','Hiragino Maru Gothic ProN',sans-serif}
+h1{font-size:clamp(28px,8.5vw,52px);line-height:1.5;white-space:pre-line;color:#4a168f;text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,0 7px 0 #8dff3a;animation:roar 1.8s ease-in-out infinite}
+h1::before{content:'🐲👾🦖';display:block;-webkit-text-stroke:0;text-shadow:none}
+@keyframes roar{50%{transform:scale(1.05) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){h1{animation:none}}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+const m=document.getElementById('m'),AZ=[...'abcdefghijklmnopqrstuvwxyz'];
+const R=Math.random,mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(t,x,c,p=m){const e=document.createElement(t);e.textContent=x;if(c)e.className=c;p.append(e);return e}
+function btn(x,f,c,p){const b=el('button',x,c,p);b.onclick=f;return b}
+let chosen='';try{chosen=localStorage.getItem('voice')||''}catch(e){}
+function voice(){const v=speechSynthesis.getVoices().filter(x=>/^en[-_]US/i.test(x.lang));
+const mine=v.find(x=>x.voiceURI===chosen);if(mine)return mine;
+for(const n of['Ava','Samantha','Allison','Google US English','Aria','Jenny']){const f=v.filter(x=>x.name.includes(n));if(f.length)return f.find(x=>/premium|enhanced|natural|プレミアム|拡張/i.test(x.name+x.voiceURI))||f[0]}
+return v.find(x=>x.default)||v[0]}
+try{speechSynthesis.getVoices()}catch(e){}
+function say(s){if(/^[a-z]$/i.test(s))s=s.toLowerCase()==='a'?'eigh':s.toLowerCase();try{const u=new SpeechSynthesisUtterance(s);u.lang='en-US';const v=voice();if(v)u.voice=v;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+let fx,start,last=-1;
+function wipe(){if(fx)fx.remove();m.innerHTML=''}
+function head(t){wipe();btn('もどる',menu);el('h2',t)}
+function miss(b){b.classList.add('ng');setTimeout(()=>b.classList.remove('ng'),500);document.querySelector('.say').textContent=['🐷 ブブー！','🙃 ズコーッ！','👻 もう一回！'][R()*3|0]}
+function picker(){const s=el('select','');s.style.cssText='font-size:18px;padding:10px;max-width:90%';
+const fill=()=>{s.textContent='';el('option','おまかせの声','',s).value='';speechSynthesis.getVoices().filter(x=>/^en[-_]US/i.test(x.lang)).forEach(x=>el('option',x.name,'',s).value=x.voiceURI);s.value=chosen};
+try{fill();speechSynthesis.onvoiceschanged=()=>{if(s.isConnected)fill()}}catch(e){}
+s.onchange=()=>{chosen=s.value;try{localStorage.setItem('voice',chosen)}catch(e){}say('Hello! Apple, banana, water.')}}
+function menu(){wipe();el('div','🦖','big');el('h1','ABCモンスター\n大ぼうけん');
+[['👂 聞いて、タッチ！ 1（大文字）',()=>listen(1)],['👂 聞いて、タッチ！ 2（小文字）',()=>listen(2)],['👂 聞いて、タッチ！ 3（にた文字）',()=>listen(3)],['🍎 最初の文字はどれ？',picture],['✏️ 名前を打ってみよう',nameGame]].forEach(([t,f])=>btn(t,()=>{start=Date.now();f()},'wide'));el('p','🔊 英語の声をえらぶ（大人用）');picker()}
+function quiz(title,list,show){let n=0,score=0;
+(function ask(){const q=list[n];head(`${title} ${n+1}/${list.length}`);show(q);el('p','','say');const g=el('div','','grid');let first=true,done=false;
+q.opts.forEach(o=>btn(o,e=>{if(done)return;const b=e.currentTarget;if(o!==q.ans){first=false;return miss(b)}done=true;if(first)score++;b.style.background='#8fe39a';document.querySelector('.say').textContent='🐸 せいかい！';setTimeout(()=>{if(!g.isConnected)return;++n<list.length?ask():clear(`${list.length}問中 ${score}問は1回で正解`,()=>{start=Date.now();quiz(title,mix(list),show)})},900)},'',g))})()}
+function listen(lv){const groups=['bdpq','bdvpt','mn','gjz','aeik','quw'];
+const list=mix(AZ).slice(0,10).map((c,i)=>{let opts;if(lv<3){opts=mix([c,...mix(AZ.filter(x=>x!==c)).slice(0,lv===1?3:5)])}else{const s=[...groups[i%groups.length]];c=mix(s)[0];opts=mix(s)}
+const up=x=>lv===1?x.toUpperCase():x;return{ans:up(c),opts:opts.map(up)}});
+quiz(`聞いて、タッチ！${lv}`,list,q=>{const go=()=>say(q.ans.toUpperCase());btn('🔊 もう一度聞く',go,'wide');go()})}
+function picture(){const words='🍎apple,🐻bear,🐱cat,🐶dog,🥚egg,🐟fish,🦍gorilla,🎩hat,🍦ice cream,🧃juice,🔑key,🦁lion,🐵monkey,👃nose,🐙octopus,🐼panda,👸queen,🐰rabbit,⭐star,🐯tiger,☂️umbrella,🎻violin,🍉watermelon,🟨yellow,🦓zebra'.split(',');
+const list=mix(words).slice(0,10).map(w=>{const [,pic,word]=w.match(/^([^a-z]+)(.+)$/),c=word[0];return{pic,word,ans:c,opts:mix([c,...mix(AZ.filter(x=>x!==c)).slice(0,2)])}});
+quiz('最初の文字はどれ？',list,q=>{el('div',q.pic,'big');btn('🔊 '+q.word.replace(/./g,'＿'),()=>say(q.word));say(q.word)})}
+const K={};'あa,いi,うu,えe,おo,かka,きki,くku,けke,こko,さsa,しshi/si,すsu,せse,そso,たta,ちchi/ti,つtsu/tu,てte,とto,なna,にni,ぬnu,ねne,のno,はha,ひhi,ふfu/hu,へhe,ほho,まma,みmi,むmu,めme,もmo,やya,ゆyu,よyo,らra,りri,るru,れre,ろro,わwa,をo/wo,んn,がga,ぎgi,ぐgu,げge,ごgo,ざza,じji/zi,ずzu,ぜze,ぞzo,だda,ぢji/di,づzu/du,でde,どdo,ばba,びbi,ぶbu,べbe,ぼbo,ぱpa,ぴpi,ぷpu,ぺpe,ぽpo'.split(',').forEach(s=>K[s[0]]=[s.slice(1).split('/')[0]]);
+function romaji(t){t=t.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s　ー]/g,'');let out=[''],double=false;
+for(let i=0;i<t.length;i++){if(t[i]==='っ'){double=true;continue}let v=K[t[i]];if(!v)return null;const y={'ゃ':'a','ゅ':'u','ょ':'o'}[t[i+1]];
+if(y){i++;const k=t[i-1];v=k==='し'?['sh'+y]:k==='ち'?['ch'+y]:k==='じ'?['j'+y]:v.map(s=>s[0]+'y'+y)}
+if(double){v=v.map(s=>(s.startsWith('ch')?'t':s[0])+s);double=false}
+out=out.flatMap(a=>v.map(b=>a+b)).slice(0,64)}
+return out[0]&&!double?out.map(s=>s.replace(/n(?=[bmp])/g,'m').replace(/([ou])u/g,'$1').replace(/oo(?!$)/g,'o')):null}
+function nameGame(){head('名前を打ってみよう');el('p','苗字と名前をひらがなで入れてね（保存しません）');
+const [s,g]=['苗字','名前'].map(t=>{const i=el('input','');i.placeholder=t;i.maxLength=8;i.style.maxWidth='90%';return i});const msg=el('p','','say');
+btn('スタート',()=>{const a=romaji(s.value),b=romaji(g.value);if(!a||!b){msg.textContent='両方ともひらがなで入れてね';return}start=Date.now();const cap=x=>x[0].toUpperCase()+x.slice(1);spell(`${s.value} ${g.value}`,a.flatMap(x=>b.map(y=>cap(x)+' '+cap(y))))},'wide')}
+function spell(kana,answers){head(`「${kana}」をローマ字で打とう`);let typed='',big=false;el('p','苗字と名前の1文字目は大文字だよ');const out=el('div','＿','big');out.style.fontSize='40px';el('p','','say');
+const shift=btn('',()=>{big=!big;draw()},'wide'),g=el('div','','grid tiles'),note=t=>document.querySelector('.say').textContent=t;
+const keys=AZ.map(c=>btn(c,e=>{if(answers.includes(typed))return;const x=big?c.toUpperCase():c;
+if(!answers.some(a=>a.startsWith(typed+x))){const flip=big?c:c.toUpperCase();miss(e.currentTarget);if(answers.some(a=>a.startsWith(typed+flip)))note(big?'ここは小文字だよ':'ここは大文字だよ');return}
+typed+=x;if(answers.some(a=>a.startsWith(typed+' ')))typed+=' ';out.textContent=typed;say(c.toUpperCase());note('');big=false;draw();if(answers.includes(typed))setTimeout(()=>{if(out.isConnected)clear(`${kana} ＝ ${typed}`,nameGame)},800)},'',g));
+function draw(){shift.textContent=big?'小文字にする':'大文字にする';keys.forEach((k,i)=>k.textContent=big?AZ[i].toUpperCase():AZ[i])}draw();
+btn('💡 ヒント',()=>note('つぎは「'+answers.find(a=>a.startsWith(typed))[typed.length]+'」'))}
+function clear(result,again){const s=Math.floor((Date.now()-start)/1000);wipe();el('h1','クリア！');el('p',result,'say');el('p',`${s/60|0}分${s%60}秒`,'say');btn('もう一回',again,'wide');btn('ほかのゲーム',menu,'wide');party()}
+let ac;addEventListener('pointerdown',()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}});
+function fanfare(){if(!ac)return;[523,659,784,1047,784,1047,1319].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.13;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+(i===6?.9:.2));o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1)})}
+function party(){let k;do k=R()*5|0;while(k===last);last=k;const box=fx=el('div','','fx'+(k===4?' disco':''),document.body);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,W=innerWidth,H=innerHeight;
+const item=(txt,x,y,frames,o,c='')=>{const e=el('i',txt,c,box);e.style.left=x+'px';e.style.top=y+'px';if(!calm&&e.animate)e.animate(frames,{fill:'both',...o});return e};
+const color=()=>`hsl(${R()*360} 100% 62%)`,move=(x,y,r=0)=>({transform:`translate(${x}px,${y}px) rotate(${r}deg)`});
+if(k===0)for(let b=0;b<14;b++){const x=W*(.15+R()*.7),y=H*(.2+R()*.4),h=color();for(let j=0;j<44;j++){const a=j/44*6.28,d=100+(j%2)*90;item('',x,y,[{...move(0,0),opacity:1},{...move(Math.cos(a)*d,Math.sin(a)*d+40),opacity:0}],{duration:1200,delay:b*300},'dot').style.background=h}}
+if(k===1){for(const s of[-1,1]){const e=item('',W/2+(s<0?-70:0),H*.22,[move(0,0),move(s*70,0,-s*40)],{duration:600,delay:500},'half');e.style.borderRadius=s<0?'140px 0 0 140px':'0 140px 140px 0'}
+for(let j=0;j<180;j++)item('',R()*W,-20,[move(0,0),move(R()*80-40,H+40,R()*900)],{duration:2500+R()*1500,delay:900+R()*2000},'dot').style.background=color()}
+if(k===2)for(let j=0;j<240;j++){const s=j%2?1:-1,x=s>0?0:W,dx=s*R()*W*.9;item('',x,H,[move(0,0),{...move(dx*.7,-H*(.4+R()*.5),400),offset:.45},move(dx,0,900)],{duration:2200,delay:(j%3)*1000},'dot').style.background=color()}
+if(k===3)for(let j=0;j<45;j++)item('👏',R()*W*.85,H*(.2+R()*.65),[{transform:'scale(.6)'},{transform:'scale(1.4) rotate(20deg)'}],{duration:300,delay:R()*600,iterations:14,direction:'alternate'});
+fanfare();el('div','','rays',box);
+const hero=item(['🏆','👑','🦄','🐲','🌟'][k],W/2-80,H*.3,[{transform:'scale(0) rotate(-720deg)'},{transform:'scale(1.3)',offset:.8},{transform:'scale(1)'}],{duration:900});hero.style.fontSize='130px';
+for(let j=0;j<50;j++)item(['⭐','✨','🎈','🍭'][j%4],R()*W,H,[{...move(0,0),opacity:1},{...move(R()*100-50,-H*1.2,R()*720),opacity:1}],{duration:2000+R()*2000,delay:R()*3000});
+['🐙','🦖','🐸','🐵','🦄'].forEach((f,j)=>item(f,W*(.02+j*.19),H*(k===4?.5:.8),[move(0,0,-30),move(0,k===4?-110:-50,30)],{duration:400,delay:j*80,iterations:14,direction:'alternate'}));
+setTimeout(()=>box.remove(),7000)}
+menu();
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>アルファベットならべ</title>
+<meta name="claude:search" content="アルファベットの大文字と小文字をタップして順番に並べたり、ペアを合わせたりする学習ゲーム。かかった時間が何分何秒で表示される。">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap');
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#eaf6ff;--ink:#14324a;--tile:#fff;--edge:#2b7bbd;--ok:#bdecc0;--ng:#ffc9c2;--sel:#ffe27a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f2233;--ink:#eaf6ff;--tile:#1c3a54;--edge:#6db6ee;--ok:#2f6b3d;--ng:#8a3a32;--sel:#806a10;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f2233;--ink:#eaf6ff;--tile:#1c3a54;--edge:#6db6ee;--ok:#2f6b3d;--ng:#8a3a32;--sel:#806a10;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN",sans-serif;text-align:center}
+main{max-width:760px;margin:auto;padding:16px}
+button{font:inherit;color:var(--ink);background:var(--tile);border:3px solid var(--edge);border-radius:14px;cursor:pointer;touch-action:manipulation}
+.menu button{display:block;width:100%;margin:12px 0;padding:18px;font-size:22px}
+.bar{display:flex;justify-content:space-between;align-items:center;font-size:20px}
+.bar button{padding:8px 16px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:12px 0}
+.grid>*{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font:bold clamp(22px,6vw,42px) "Century Gothic",Futura,sans-serif}
+.slot{border:2px dashed var(--edge);border-radius:14px}
+.slot.f{background:var(--ok);border-style:solid}
+.grid button.done{background:var(--ok);visibility:hidden}
+button.sel{background:var(--sel)}
+button.ng{background:var(--ng)}
+.time{font-size:40px;font-weight:bold}
+body{background-image:radial-gradient(#ff8fc755 14px,transparent 15px),radial-gradient(#ffd23f66 22px,transparent 23px);background-size:110px 110px,170px 170px;min-height:100vh}
+h1{font-size:clamp(28px,7vw,48px);color:#e0368c;text-shadow:3px 3px 0 #ffd23f;transform:rotate(-3deg)}
+button{border-radius:45% 55% 50% 50%/55% 50% 50% 45%;box-shadow:0 6px 0 var(--edge)}
+button:active{transform:translateY(5px) scale(.92);box-shadow:none}
+.grid button:nth-child(3n){border-color:#e0368c;box-shadow:0 6px 0 #e0368c;transform:rotate(5deg)}
+.grid button:nth-child(3n+1){border-color:#f08a00;box-shadow:0 6px 0 #f08a00;transform:rotate(-5deg)}
+.menu button:nth-child(odd){transform:rotate(-1.5deg)}
+.menu button:nth-child(even){transform:rotate(1.5deg)}
+.pal{font-size:72px;animation:boing 1s 3}
+.say{font-size:22px;font-weight:bold;min-height:1.5em;margin:4px}
+button.ng{animation:shake .4s}
+@keyframes boing{50%{transform:translateY(-18px) rotate(12deg) scale(1.15)}}
+@keyframes shake{25%{translate:-8px}75%{translate:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#0b1040d9;transition:opacity 1s;z-index:5}
+.crew{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);display:flex;justify-content:space-around;font-size:min(15vw,100px);pointer-events:none;z-index:6}
+.crew span{animation:joy .6s ease-in-out infinite alternate}
+.crew span:nth-child(even){animation-delay:-.3s}
+.yay{position:fixed;top:25%;left:0;right:0;font-size:min(12vw,80px);font-weight:bold;color:#ffe23f;text-shadow:4px 4px 0 #e0368c;pointer-events:none;z-index:6;animation:joy .5s infinite alternate}
+@keyframes joy{from{transform:translateY(0) rotate(-12deg)}to{transform:translateY(-45px) rotate(12deg) scale(1.2)}}
+.kusu{position:fixed;top:0;left:50%}
+.kusu i{position:absolute;top:20px;width:70px;height:140px;background:#ffc21f;border:4px solid #e0368c;transition:none}
+.kusu i:first-child{right:0;border-radius:140px 0 0 140px;animation:openL .5s .7s forwards}
+.kusu i:last-of-type{left:0;border-radius:0 140px 140px 0;animation:openR .5s .7s forwards}
+.kusu b{position:absolute;top:45vh;left:-1.5em;width:3em;font-size:min(12vw,60px);background:#fff;color:#e0368c;border:5px solid #e0368c;writing-mode:vertical-rl;width:auto;padding:10px;animation:drop 1s .7s both}
+@keyframes openL{to{transform:translateX(-60px) rotate(40deg)}}
+@keyframes openR{to{transform:translateX(60px) rotate(-40deg)}}
+@keyframes drop{from{transform:scaleY(0);transform-origin:top}}
+.crew em{position:fixed;font-size:min(16vw,90px);font-style:normal;animation:clap .35s infinite alternate}
+@keyframes clap{to{transform:scale(1.5) rotate(20deg)}}
+.crew.dance{top:50%;bottom:auto;font-size:min(17vw,120px)}
+.dance span{animation-name:dance;animation-duration:.45s}
+@keyframes dance{from{transform:translateY(40px) rotate(-35deg)}to{transform:translateY(-60px) rotate(35deg) scaleX(-1)}}
+.fw.disco{animation:disco 2s linear infinite}
+@keyframes disco{0%,100%{background:#4b1178dd}33%{background:#0b5c78dd}66%{background:#78114fdd}}
+@media(max-width:500px){main{padding:8px}.grid{gap:5px;margin:8px 0}.grid>*{font-size:24px;padding:0;border-radius:12px}h1{font-size:28px}h2{font-size:18px;margin:8px}}
+@media(orientation:landscape) and (max-height:500px){main{max-width:none}.grid{grid-template-columns:repeat(13,1fr)}.grid>*{font-size:24px;padding:0}h2{font-size:16px;margin:4px}}
+h1,h2,.menu button,.yay{font-family:'Dela Gothic One','Hiragino Maru Gothic ProN',sans-serif}
+h1{font-size:clamp(36px,11vw,64px);line-height:1.3;white-space:pre-line;letter-spacing:.06em;color:#d8102a;text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,5px 5px 0 #ffd23f;transform:rotate(-3deg);margin:20px 0}
+h1::before,h1::after{content:'';display:block;height:14px;margin:8px 0;background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/14px 14px}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+const m=document.getElementById('m'),AZ=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],az=AZ.map(c=>c.toLowerCase());
+const modes=[['大文字 A → Z',AZ],['大文字 Z → A',[...AZ].reverse()],['小文字 a → z',az],['小文字 z → a',[...az].reverse()],['大文字と小文字を合わせる',null]];
+let start,tick;
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=()=>{const s=Math.floor((Date.now()-start)/1000);return `${s/60|0}分${s%60}秒`};
+function say(c){try{const u=new SpeechSynthesisUtterance(c.toLowerCase()==='a'?'eigh':c.toLowerCase());u.lang='en-US';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function el(tag,text,parent,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
+const pick1=a=>a[Math.random()*a.length|0];
+function cheer(ok){const p=document.querySelector('.say');if(p)p.textContent=pick1(ok?['🐸 ケロッといいね！','🐙 タコもびっくり！','🦖 ガオー！すごい！','🐵 ウキッ！その調子！']:['🙃 ズコーッ！','🐷 ブブー！ブヒッ！','👻 おばけも「ちがうよ〜」','🍌 ツルッとすべった！'])}
+function miss(b){cheer(false);b.classList.add('ng');setTimeout(()=>b.classList.remove('ng'),400)}
+function menu(){wipe();clearInterval(tick);m.innerHTML='';el('div','👾',m,'pal');el('h1','ばくそく！\nABCレース',m);el('p','あそぶゲームをえらんでね',m);const d=el('div','',m,'menu');modes.forEach(x=>el('button',x[0],d).onclick=()=>play(x))}
+function screen(title){wipe();m.innerHTML='';const bar=el('div','',m,'bar');el('button','もどる',bar).onclick=menu;const t=el('span','0分0秒',bar);el('h2',title,m);el('p','👾 よーい、スタート！',m,'say');clearInterval(tick);tick=setInterval(()=>t.textContent=fmt(),250)}
+let last=-1;
+const wipe=()=>document.querySelectorAll('.fw,.crew,.yay').forEach(e=>e.remove());
+function party(time){let k;do k=Math.random()*5|0;while(k===last);last=k;document.querySelectorAll('.fw,.crew,.yay').forEach(e=>e.remove());
+const c=el('canvas','',document.body,'fw'),crew=el('div','',document.body,'crew'),yay=el('div',['花火ドーン！🎆','おめでとう！🎊','パーン！🎉','はくしゅ〜！👏','ダンスタイム！🎵'][k],document.body,'yay');el('div',time,yay);
+if(k===1){const d=el('div','',crew,'kusu');el('i','',d);el('i','',d);el('b','大せいかい！',d)}
+if(k===3)for(let i=0;i<24;i++){const h=el('em','👏',crew);h.style.cssText=`left:${Math.random()*88}%;top:${Math.random()*80}%;animation-delay:${Math.random()}s`}
+if(k===4){crew.classList.add('dance');c.classList.add('disco')}
+['🐙','🦖','🐸','🐵','🦄'].forEach(f=>el('span',f,crew));
+const W=c.width=innerWidth,H=c.height=innerHeight,g=c.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let rockets=[],sparks=[],f=0;const t0=Date.now();
+function draw(){const age=Date.now()-t0;
+g.globalCompositeOperation='destination-out';g.fillStyle='#0004';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';
+f++;const R=Math.random;
+if(!calm&&age<6000){if(k===0&&f%14===1)rockets.push({x:W*(.1+R()*.8),y:H,to:H*(.1+R()*.4),h:R()*360});
+if(k===1&&age>900)for(let i=0;i<3;i++)sparks.push({x:W*R(),y:-10,vx:R()*4-2,vy:2,life:600,h:R()*360,q:1});
+if(k===2&&f%50===1)for(let i=0;i<120;i++){const left=i%2;sparks.push({x:left?0:W,y:H,vx:(left?1:-1)*R()*W/40,vy:-(8+R()*20)*H/900,life:130,h:R()*360,q:1})}}
+rockets=rockets.filter(r=>{r.y-=H/55;g.fillStyle='#fff';g.fillRect(r.x-2,r.y,4,14);if(r.y>r.to)return true;
+for(let i=0;i<70;i++){const a=i/70*6.283,v=i%2?6:3.5;sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:60,h:r.h+(i%2?0:60)})}return false});
+sparks=sparks.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.07;g.fillStyle=`hsl(${p.h} 100% 65%)`;g.beginPath();p.q?g.rect(p.x,p.y,9,14):g.arc(p.x,p.y,3.5,0,7);g.fill();return --p.life>0});
+if(age<7000&&c.isConnected)requestAnimationFrame(draw);else{c.style.opacity=0;yay.remove();setTimeout(()=>{c.remove();crew.remove()},1200)}}
+draw()}
+function end(mode){party(fmt());clearInterval(tick);const time=fmt();m.innerHTML='';el('div',pick1(['🥳','🦄','🐲','🤖']),m,'pal');el('h1','クリア！てんさい出現！',m);el('p',mode[0],m);el('p',time,m,'time');const d=el('div','',m,'menu');el('button','もう一回',d).onclick=()=>play(mode);el('button','ほかのゲーム',d).onclick=menu}
+function play(mode){start=Date.now();mode[1]?order(mode):match(mode,mix(AZ),0)}
+function order(mode){screen(mode[0]+' の順にタップ');const seq=mode[1],top=el('div','',m,'grid'),slots=seq.map(()=>el('div','',top,'slot')),pool=el('div','',m,'grid');let n=0;
+mix(seq).forEach(c=>{const b=el('button',c,pool);b.onclick=()=>{if(c!==seq[n])return miss(b);say(c);cheer(true);b.classList.add('done');slots[n].textContent=c;slots[n].classList.add('f');if(++n===26)setTimeout(()=>end(mode),500)}})}
+function match(mode,letters,r){const sizes=[7,7,6,6],from=sizes.slice(0,r).reduce((a,b)=>a+b,0),set=letters.slice(from,from+sizes[r]);screen(`同じ文字をえらぼう（${r+1}/4）`);let pick,left=set.length;
+[set,set.map(c=>c.toLowerCase())].forEach(row=>{const g=el('div','',m,'grid');mix(row).forEach(c=>{const b=el('button',c,g);b.onclick=()=>{say(c);if(!pick||pick.g===g){pick&&pick.b.classList.remove('sel');pick={b,g,c};b.classList.add('sel');return}
+if(pick.c.toUpperCase()===c.toUpperCase()){cheer(true);b.classList.add('done');pick.b.classList.add('done');pick=null;if(!--left)setTimeout(()=>r<3?match(mode,letters,r+1):end(mode),400)}else miss(b)}})})}
+menu();
+</script>
+</body>
+</html>
